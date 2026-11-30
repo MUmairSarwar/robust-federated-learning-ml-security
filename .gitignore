@@ -9,3 +9,4 @@ results/tables/*.csv
 !results/figures/.gitkeep
 !results/tables/.gitkeep
 docs/architecture.png
+results/audit/evidence.png

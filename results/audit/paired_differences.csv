@@ -1,0 +1,10 @@
+defense,reference,seed,clean_accuracy_delta_pp,asr_reduction_pp
+backdoor_trimmed_mean,backdoor_fedavg,42,0.07000000000000339,3.924611973392478
+backdoor_trimmed_mean,backdoor_fedavg,43,0.019999999999997797,5.920177383592041
+backdoor_trimmed_mean,backdoor_fedavg,44,-0.009999999999998899,9.17960088691796
+fuzzy_reliability_backdoor,backdoor_fedavg,42,0.1300000000000079,3.913525498891357
+fuzzy_reliability_backdoor,backdoor_fedavg,43,0.13999999999999568,6.518847006651896
+fuzzy_reliability_backdoor,backdoor_fedavg,44,0.11999999999999789,10.620842572062084
+label_poisoning_median,label_poisoning_fedavg,42,0.009999999999998899,0.17621145374449
+label_poisoning_median,label_poisoning_fedavg,43,0.0400000000000067,0.0
+label_poisoning_median,label_poisoning_fedavg,44,-0.039999999999995595,0.17621145374449998

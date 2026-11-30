@@ -8,6 +8,16 @@ I implemented the client/server simulation, configured the poisoning scenarios a
 
 ![Experiment architecture](docs/architecture.svg)
 
+## Evidence validation
+
+The [evidence review](results/audit/executive_summary.md) reconciles all **18 stored runs**, **180 rounds** and **300 client-diagnostic rows**. It reports paired differences by seed and reconstructs the fuzzy weights without changing historical results. The malicious clients received **17.7%** of total weight on average; the backdoor still succeeds more than 90% of the time under the two tested defences.
+
+![Audited backdoor outcomes and client weights](results/audit/evidence.svg)
+
+The server now validates update schemas, sample counts and finite values. Fuzzy scoring uses canonical parameter order, and attack metrics reject empty evaluation populations. New runs record attack numerators/denominators and execution manifests. See [validation and reproduction](docs/validation.md) for the exact contracts and limitations.
+
+Run `python tools/audit_benchmarks.py` for the offline audit, and `python tools/smoke_aggregators.py --out /tmp/fl-smoke` for four real-MNIST integration checks. These small checks exercise code paths; they do not replace the stored multi-seed benchmark or establish stronger security.
+
 ## Setup
 
 The defaults below are used by every benchmark configuration in [`experiments/`](experiments/).
