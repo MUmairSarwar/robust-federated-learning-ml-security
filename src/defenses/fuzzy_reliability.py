@@ -8,11 +8,12 @@ i.e. exactly 1 - membership, so the uncertainty degree is always zero and the
 score is 2 * membership - 1. This heuristic is not a security guarantee.
 """
 import torch
+from defenses.validation import validate_updates
 import torch.nn.functional as F
 
 
 def flatten_update(update):
-    return torch.cat([tensor.float().reshape(-1) for tensor in update.values()])
+    return torch.cat([tensor.float().reshape(-1) for tensor in (update[key] for key in sorted(update))])
 
 
 def _robust_membership(values, lower_is_better=True, eps=1e-8):
@@ -23,6 +24,7 @@ def _robust_membership(values, lower_is_better=True, eps=1e-8):
 
 
 def fuzzy_scores(updates):
+    validate_updates(updates)
     vectors = torch.stack([flatten_update(update) for update in updates])
     center = vectors.mean(0)
     norms = vectors.norm(dim=1)
@@ -36,7 +38,9 @@ def fuzzy_scores(updates):
     uncertainty = (1 - membership - nonmembership).clamp_min(0)
     score = membership - nonmembership
     weights = torch.softmax(score, dim=0)
-    return weights, {"norm": norms, "distance": distances, "cosine": cosine,
+    if not torch.isfinite(weights).all() or not torch.isfinite(norms).all() or not torch.isfinite(distances).all():
+        raise ValueError("Update magnitudes exceed stable fuzzy scoring range")
+    return weights, {"weight": weights, "norm": norms, "distance": distances, "cosine": cosine,
                      "membership": membership, "nonmembership": nonmembership,
                      "uncertainty": uncertainty, "reliability_score": score}
 

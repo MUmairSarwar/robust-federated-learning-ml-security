@@ -2,6 +2,7 @@
 from dataclasses import asdict, dataclass
 from pathlib import Path
 import yaml
+import math
 
 
 @dataclass
@@ -38,8 +39,32 @@ class Config:
             raise ValueError(f"Unknown attack: {self.attack}")
         if not 0 <= self.trim_ratio < 0.5:
             raise ValueError("trim_ratio must be in [0, 0.5).")
-        if self.num_clients < 1 or self.rounds < 1:
-            raise ValueError("num_clients and rounds must be positive.")
+        for name in ("num_clients", "rounds", "local_epochs", "batch_size", "test_batch_size", "trigger_size"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
+        for name in ("malicious_client_fraction", "poison_fraction"):
+            value = getattr(self, name)
+            if not math.isfinite(value) or not 0 <= value <= 1:
+                raise ValueError(f"{name} must be finite and in [0, 1]")
+        if not math.isfinite(self.learning_rate) or self.learning_rate <= 0:
+            raise ValueError("learning_rate must be finite and positive")
+        if not math.isfinite(self.momentum) or not 0 <= self.momentum < 1:
+            raise ValueError("momentum must be finite and in [0, 1)")
+        for name in ("source_label", "target_label", "backdoor_target"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 9:
+                raise ValueError(f"{name} must be an MNIST integer label")
+        if self.attack == "label_poisoning" and self.source_label == self.target_label:
+            raise ValueError("Source and target labels must differ")
+        if self.trigger_size > 28:
+            raise ValueError("Trigger exceeds MNIST image size")
+        for name in ("max_train_samples", "max_test_samples"):
+            value = getattr(self, name)
+            if value is not None and (isinstance(value, bool) or not isinstance(value, int) or value < 1):
+                raise ValueError(f"{name} must be a positive integer or None")
+        if self.max_train_samples is not None and self.max_train_samples < self.num_clients:
+            raise ValueError("At least one training sample per client required")
 
 
 def load_config(path: str) -> Config:
